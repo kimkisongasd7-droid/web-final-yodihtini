@@ -62,6 +62,34 @@ function changeText(m) {
   return "-";
 }
 
+async function findPoster(m) {
+  try {
+    const data = await fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }));
+    const year = m.openDt.trim().slice(0, 4);
+    for (const r of data.results) {
+      const tmdbYear = (r.release_date || "").slice(0, 4);
+      if (r.poster_path && (year === "" || tmdbYear === year)) {
+        return r.poster_path;
+      }
+    }
+    return null;
+  } catch (err) {
+    return null;
+  }
+}
+
+async function matchPosters(movies) {
+  const posters = document.querySelectorAll("#boxoffice .bo-poster");
+  let index = 0;
+  for (const m of movies) {
+    const path = await findPoster(m);
+    if (path !== null && posters[index]) {
+      posters[index].innerHTML = `<img class="poster" src="${posterUrl(path, "w342")}" alt="${escapeHTML(m.movieNm)} 포스터">`;
+    }
+    index = index + 1;
+  }
+}
+
 /* TMDB 영화 포스터 매칭(필수 6, 여러분이 만듭니다): 영화마다 4단계
    1. 찾기: 영화명으로 TMDB를 검색합니다. fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }))
    2. 고르기: 응답 data.results의 첫 결과에서 poster_path를 꺼냅니다.
