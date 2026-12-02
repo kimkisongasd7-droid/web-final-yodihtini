@@ -39,30 +39,7 @@ function renderBoxOffice(movies) {
   if (movies.length === 0) {
     setState(list, "empty", "어제 박스오피스 자료가 없습니다.");
   }
-  // TODO 필수 6: TMDB 영화 포스터 매칭을 만들어 여기서 부르기(파일 끝의 4단계 주석)
-}
-
-// formatNumber : 숫자(글자도 됨) ⇒ 천 단위 쉼표 글자(#2, #3과 같음)
-function formatNumber(n) {
-  return Number(n).toLocaleString("ko-KR");
-}
-
-// changeText : 박스오피스 영화 한 편 ⇒ 순위 변동 글자(새로 들어옴 NEW, 올라감 ▲, 내려감 ▼, 그대로 -)
-function changeText(m) {
-  if (m.rankOldAndNew === "NEW") {
-    return "NEW";
-  }
-  const n = Number(m.rankInten);     // 어제보다 몇 계단 올랐나("2" 올라감, "-1" 내려감, "0" 그대로)
-  if (n > 0) {
-    return "▲ " + n;
-  }
-  if (n < 0) {
-    return "▼ " + (-n);
-  }
-  return "-";
-}
-
-async function findPoster(m) {
+  async function findPoster(m) {
   try {
     const data = await fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }));
     const year = m.openDt.trim().slice(0, 4);
@@ -88,6 +65,27 @@ async function matchPosters(movies) {
     }
     index = index + 1;
   }
+}
+}
+
+// formatNumber : 숫자(글자도 됨) ⇒ 천 단위 쉼표 글자(#2, #3과 같음)
+function formatNumber(n) {
+  return Number(n).toLocaleString("ko-KR");
+}
+
+// changeText : 박스오피스 영화 한 편 ⇒ 순위 변동 글자(새로 들어옴 NEW, 올라감 ▲, 내려감 ▼, 그대로 -)
+function changeText(m) {
+  if (m.rankOldAndNew === "NEW") {
+    return "NEW";
+  }
+  const n = Number(m.rankInten);     // 어제보다 몇 계단 올랐나("2" 올라감, "-1" 내려감, "0" 그대로)
+  if (n > 0) {
+    return "▲ " + n;
+  }
+  if (n < 0) {
+    return "▼ " + (-n);
+  }
+  return "-";
 }
 
 /* TMDB 영화 포스터 매칭(필수 6, 여러분이 만듭니다): 영화마다 4단계
