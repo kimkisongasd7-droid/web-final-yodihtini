@@ -39,31 +39,21 @@ function renderBoxOffice(movies) {
   if (movies.length === 0) {
     setState(list, "empty", "어제 박스오피스 자료가 없습니다.");
   }
-  async function findPoster(m) {
+  // findPoster : 박스오피스 영화 한 편 → TMDB 포스터 경로(못 찾으면 null)
+async function findPoster(m) {
   try {
+    // 1. 찾기: 영화명으로 TMDB 검색
     const data = await fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }));
-    const year = m.openDt.trim().slice(0, 4);
+    // 2. 고르기, 3. 확인: 결과를 앞에서부터 보며 개봉 연도가 같은 영화를 고름
     for (const r of data.results) {
-      const tmdbYear = (r.release_date || "").slice(0, 4);
-      if (r.poster_path && (year === "" || tmdbYear === year)) {
-        return r.poster_path;
+      const date = r.release_date || "";      // 개봉일이 없으면 빈 글자(toMovie와 같음)
+      if (date.slice(0, 4) === m.openDt.slice(0, 4)) {
+        return r.poster_path || null;         // 그 영화의 포스터 경로(없으면 null)
       }
     }
-    return null;
+    return null;                              // 0건이거나 연도가 같은 영화가 없음
   } catch (err) {
-    return null;
-  }
-}
-
-async function matchPosters(movies) {
-  const posters = document.querySelectorAll("#boxoffice .bo-poster");
-  let index = 0;
-  for (const m of movies) {
-    const path = await findPoster(m);
-    if (path !== null && posters[index]) {
-      posters[index].innerHTML = `<img class="poster" src="${posterUrl(path, "w342")}" alt="${escapeHTML(m.movieNm)} 포스터">`;
-    }
-    index = index + 1;
+    return null;                              // 검색 오류도 못 찾은 것으로
   }
 }
 }
