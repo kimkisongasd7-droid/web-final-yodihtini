@@ -80,6 +80,18 @@ async function findPoster(m) {
   }
 }
 
+async function matchPosters(movies) {
+  const boxes = document.querySelectorAll(".bo-poster");
+  let i = 0;
+  for (const m of movies) {
+    const poster = await findPoster(m);
+    if (poster !== null) {
+      boxes[i].innerHTML = `<img class="poster" src="${posterUrl(poster, "w342")}" alt="${escapeHTML(m.movieNm)} 포스터">`;
+    }
+    i++;
+  }
+}
+
 
 /* TMDB 영화 포스터 매칭(필수 6, 여러분이 만듭니다): 영화마다 4단계
    1. 찾기: 영화명으로 TMDB를 검색합니다. fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }))
