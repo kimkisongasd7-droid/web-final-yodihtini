@@ -39,23 +39,7 @@ function renderBoxOffice(movies) {
   if (movies.length === 0) {
     setState(list, "empty", "어제 박스오피스 자료가 없습니다.");
   }
-  // findPoster : 박스오피스 영화 한 편 → TMDB 포스터 경로(못 찾으면 null)
-async function findPoster(m) {
-  try {
-    // 1. 찾기: 영화명으로 TMDB 검색
-    const data = await fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }));
-    // 2. 고르기, 3. 확인: 결과를 앞에서부터 보며 개봉 연도가 같은 영화를 고름
-    for (const r of data.results) {
-      const date = r.release_date || "";      // 개봉일이 없으면 빈 글자(toMovie와 같음)
-      if (date.slice(0, 4) === m.openDt.slice(0, 4)) {
-        return r.poster_path || null;         // 그 영화의 포스터 경로(없으면 null)
-      }
-    }
-    return null;                              // 0건이거나 연도가 같은 영화가 없음
-  } catch (err) {
-    return null;                              // 검색 오류도 못 찾은 것으로
-  }
-}
+  matchPosters(movies);  // 필수 6: 영화마다 TMDB 영화 포스터 매칭(파일 끝의 함수)
 }
 
 // formatNumber : 숫자(글자도 됨) ⇒ 천 단위 쉼표 글자(#2, #3과 같음)
@@ -77,6 +61,25 @@ function changeText(m) {
   }
   return "-";
 }
+
+// findPoster : 박스오피스 영화 한 편 → TMDB 포스터 경로(못 찾으면 null)
+async function findPoster(m) {
+  try {
+    // 1. 찾기: 영화명으로 TMDB 검색
+    const data = await fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }));
+    // 2. 고르기, 3. 확인: 결과를 앞에서부터 보며 개봉 연도가 같은 영화를 고름
+    for (const r of data.results) {
+      const date = r.release_date || "";      // 개봉일이 없으면 빈 글자(toMovie와 같음)
+      if (date.slice(0, 4) === m.openDt.slice(0, 4)) {
+        return r.poster_path || null;         // 그 영화의 포스터 경로(없으면 null)
+      }
+    }
+    return null;                              // 0건이거나 연도가 같은 영화가 없음
+  } catch (err) {
+    return null;                              // 검색 오류도 못 찾은 것으로
+  }
+}
+
 
 /* TMDB 영화 포스터 매칭(필수 6, 여러분이 만듭니다): 영화마다 4단계
    1. 찾기: 영화명으로 TMDB를 검색합니다. fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }))
